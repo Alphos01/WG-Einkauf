@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>WG-Kasse · Einkauf fair teilen</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+    }
+
+    body {
+      background-color: #f9f6f4;
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(180, 40, 40, 0.02) 0px,
+        rgba(180, 40, 40, 0.02) 2px,
+        transparent 2px,
+        transparent 8px
+      );
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      margin: 0;
+    }
+
+    .app-card {
+      max-width: 1000px;
+      width: 100%;
+      background: #ffffffdd;
+      backdrop-filter: blur(2px);
+      background-color: #fffbfb;
+      border-radius: 32px;
+      box-shadow:
+        0 20px 40px rgba(100, 20, 20, 0.15),
+        0 6px 12px rgba(0, 0, 0, 0.05);
+      padding: 2rem 2rem 2.2rem;
+      border: 1px solid rgba(160, 40, 40, 0.15);
+      transition: all 0.2s;
+    }
+
+    h1 {
+      font-weight: 500;
+      font-size: 2.4rem;
+      letter-spacing: -0.5px;
+      color: #6b1a1a;
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      border-left: 8px solid #a52a2a;
+      padding-left: 1.3rem;
+    }
+
+    .subhead {
+      color: #5e3a3a;
+      margin-bottom: 2rem;
+      font-weight: 400;
+      margin-top: 0.2rem;
+      padding-left: 2.1rem;
+    }
+
+    .section {
+      background: #fffffffa;
+      border-radius: 24px;
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 2rem;
+      box-shadow:
+        inset 0 1px 4px rgba(0,0,0,0.02),
+        0 4px 8px rgba(140, 30, 30, 0.04);
+      border: 1px solid #eedddd;
+    }
+
+    h2 {
+      font-weight: 500;
+      color: #7a2a2a;
+      font-size: 1.5rem;
+      margin-top: 0;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .input-field {
+      flex: 3 1 240px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #6b3a3a;
+      margin-bottom: 6px;
+    }
+
+    input, select, button {
+      border-radius: 48px;
+      border: 1.5px solid #d4b8b8;
+      padding: 12px 18px;
+      font-size: 1rem;
+      background: white;
+      transition: all 0.15s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #a52a2a;
+      box-shadow: 0 0 0 3px rgba(165, 42, 42, 0.2);
+    }
+
+    button {
+      background: #a52a2a;
+      border: 1.5px solid #7a1f1f;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 12px 28px;
+      box-shadow: 0 4px 6px rgba(150, 30, 30, 0.2);
+      transition: 0.15s;
+    }
+
+    button:hover {
+      background: #8b1a1a;
+      transform: scale(1.01);
+      box-shadow: 0 6px 10px rgba(130, 20, 20, 0.25);
+    }
+
+    button.secondary {
+      background: #f3eaea;
+      border-color: #b99b9b;
+      color: #5e2a2a;
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: #e6d6d6;
+    }
+
+    button.small {
+      padding: 6px 16px;
+      font-size: 0.9rem;
+    }
+
+    .badge-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin: 16px 0 8px;
+    }
+
+    .person-badge {
+      background: #f4e6e6;
+      border-radius: 40px;
+      padding: 6px 18px;
+      font-weight: 500;
+      color: #4d2121;
+      border-left: 4px solid #a52a2a;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 28px;
+      margin: 16px 0 8px;
+      background: #fcf7f7;
+      padding: 16px 20px;
+      border-radius: 28px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-item input {
+      width: 20px;
+      height: 20px;
+      accent-color: #a52a2a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 8px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 12px;
+      background: #a52a2a15;
+      color: #4e1e1e;
+      font-weight: 600;
+      border-bottom: 2px solid #a52a2a40;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2cece;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #a52a2a;
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px 10px;
+      box-shadow: none;
+    }
+
+    .result-box {
+      background: #fdf4f4;
+      border-radius: 24px;
+      padding: 1.8rem;
+      border-left: 8px solid #a52a2a;
+    }
+
+    .amount-highlight {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #6b1a1a;
+    }
+
+    .error-msg {
+      color: #c0392b;
+      font-weight: 500;
+      margin: 8px 0;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .save-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-card">
+    <h1>🧾 WG-Bon · gerecht teilen</h1>
+    <div class="subhead">Dunkelrot · inkl. Pfand (negative Beträge)</div>
+
+    <div class="section">
+      <h2>👥 1. Wer ist dabei?</h2>
+      <div class="input-group">
+        <div class="input-field">
+          <label>Namen (mit Komma trennen)</label>
+          <input
+            type="text"
+            v-model="personenInput"
+            placeholder="z.B. Ali, Jens, Maria"
+            @keyup.enter="setzePersonen"
+          >
+        </div>
+        <button @click="setzePersonen">✔ Personen speichern</button>
+      </div>
+
+      <div v-if="personen.length" class="badge-container">
+        <span class="person-badge" v-for="p in personen" :key="p">{{ p }}</span>
+      </div>
+
+      <p v-if="personenError" class="error-msg">{{ personenError }}</p>
+    </div>
+
+    <div class="section" v-if="personen.length >= 2">
+      <h2>💳 2. Wer hat bezahlt?</h2>
+      <div class="flex-row">
+        <select v-model="bezahler" style="min-width: 220px;">
+          <option disabled value="">Bitte wählen</option>
+          <option v-for="p in personen" :key="p" :value="p">{{ p }}</option>
+        </select>
+        <span v-if="bezahler" style="color: #3f2a2a;">✓ {{ bezahler }} hat den Einkauf bezahlt</span>
+      </div>
+    </div>
+
+    <div class="section" v-if="personen.length >= 2 && bezahler">
+      <h2>🛒 3. Artikel erfassen</h2>
+
+      <div class="input-group">
+        <div class="input-field">
+          <label>Artikelname</label>
+          <input v-model="neuerArtikel.name" placeholder="z.B. Nudeln, Wein, Pfand">
+        </div>
+
+        <div class="input-field">
+          <label>Preis (€) – auch negativ für Pfand</label>
+          <input
+            v-model.number="neuerArtikel.preis"
+            type="number"
+            step="0.01"
+            placeholder="3.50 oder -0.25"
+          >
+        </div>
+      </div>
+
+      <label style="margin-top: 18px;">Wer nutzt diesen Artikel?</label>
+      <div class="checkbox-group">
+        <div class="checkbox-item">
+          <input
+            type="checkbox"
+            id="alleNutzer"
+            v-model="alleAusgewaehlt"
+            @change="toggleAlle"
+          >
+          <label for="alleNutzer" style="display:inline; font-weight:700;">Alle</label>
+        </div>
+
+        <div class="checkbox-item" v-for="p in personen" :key="'check-' + p">
+          <input type="checkbox" :id="'nutzer-' + p" :value="p" v-model="nutzerAuswahl">
+          <label :for="'nutzer-' + p" style="display:inline;">{{ p }}</label>
+        </div>
+      </div>
+
+      <div class="flex-row">
+        <button @click="artikelHinzufuegen" :disabled="!artikelValid">➕ Artikel hinzufügen</button>
+        <button class="secondary small" @click="resetArtikelForm">↻ Zurücksetzen</button>
+      </div>
+
+      <p v-if="artikelFehler" class="error-msg">{{ artikelFehler }}</p>
+
+      <table v-if="artikelListe.length">
+        <thead>
+          <tr>
+            <th>Artikel</th>
+            <th>Preis (€)</th>
+            <th>Nutzer</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(art, idx) in artikelListe" :key="idx">
+            <td>{{ art.name }}</td>
+            <td>{{ art.preis.toFixed(2) }} €</td>
+            <td>{{ art.nutzt_von.join(', ') }}</td>
+            <td><button class="delete-btn" @click="artikelEntfernen(idx)">🗑️</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p v-else style="color: #7a5a5a; margin-top: 16px;">
+        Noch keine Artikel. Füge welche hinzu.
+      </p>
+    </div>
+
+    <div class="section" v-if="artikelListe.length && bezahler">
+      <div class="flex-row">
+        <button @click="berechnen" style="font-size: 1.2rem;">📊 Jetzt Abrechnung erstellen</button>
+        <button class="secondary small" @click="resetAlles">Alles zurücksetzen</button>
+      </div>
+
+      <div v-if="ergebnis.berechnet" class="result-box">
+        <h2 style="margin-top: 0;">💰 Zusammenfassung</h2>
+
+        <p>
+          <span style="font-weight: 600;">Gesamtpreis:</span>
+          <span class="amount-highlight">{{ ergebnis.gesamtsumme.toFixed(2) }} €</span>
+        </p>
+
+        <h3 style="margin-bottom: 8px;">Anteile pro Person:</h3>
+        <ul style="list-style: none; padding-left: 8px;">
+          <li
+            v-for="(betrag, name) in ergebnis.anteile"
+            :key="name"
+            style="padding: 6px 0; border-bottom: 1px dotted #d6bebe;"
+          >
+            <strong>{{ name }}</strong> – {{ betrag.toFixed(2) }} €
+          </li>
+        </ul>
+
+        <h3 style="margin-top: 28px;">💸 Schulden an {{ bezahler }}</h3>
+        <ul
+          style="list-style: none; padding-left: 8px;"
+          v-if="Object.keys(ergebnis.schulden).length"
+        >
+          <li v-for="(betrag, name) in ergebnis.schulden" :key="name" style="padding: 6px 0;">
+            <span style="background:#a52a2a15; padding:4px 12px; border-radius:40px;">
+              {{ name }} schuldet {{ betrag.toFixed(2) }} €
+            </span>
+          </li>
+        </ul>
+        <p v-else>Keine Schulden – alle haben genau ihren Anteil bezahlt.</p>
+
+        <div class="save-row">
+          <button @click="quittungAlsBildSpeichern">🧾 Kassenbon speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <canvas ref="receiptCanvas"></canvas>
+  </div>
+
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        personenInput: '',
+        personen: [],
+        personenError: '',
+        lookupMap: {},
+
+        bezahler: '',
+
+        neuerArtikel: { name: '', preis: null },
+        nutzerAuswahl: [],
+        alleAusgewaehlt: false,
+        artikelFehler: '',
+
+        artikelListe: [],
+
+        ergebnis: {
+          berechnet: false,
+          gesamtsumme: 0,
+          anteile: {},
+          schulden: {}
+        }
+      },
+
+      computed: {
+        artikelValid() {
+          const nameOk = this.neuerArtikel.name && this.neuerArtikel.name.trim().length > 0;
+          const preis = parseFloat(this.neuerArtikel.preis);
+          const preisOk = !isNaN(preis) && preis !== 0;
+          const nutzerOk = this.nutzerAuswahl.length > 0;
+          return nameOk && preisOk && nutzerOk;
+        }
+      },
+
+      methods: {
+        normalize(str) {
+          return str.trim().toLowerCase();
+        },
+
+        runde2(wert) {
+          return Math.round((wert + Number.EPSILON) * 100) / 100;
+        },
+
+        formatiereDatum(dateObj) {
+          const dd = String(dateObj.getDate()).padStart(2, '0');
+          const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+          const yyyy = dateObj.getFullYear();
+          const hh = String(dateObj.getHours()).padStart(2, '0');
+          const min = String(dateObj.getMinutes()).padStart(2, '0');
+          return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
+        },
+
+        setzePersonen() {
+          this.personenError = '';
+          const raw = this.personenInput.trim();
+
+          if (!raw) {
+            this.personenError = 'Bitte Namen eingeben.';
+            return;
+          }
+
+          const namen = raw.split(',').map(s => s.trim()).filter(s => s !== '');
+
+          if (namen.length < 2) {
+            this.personenError = 'Mindestens zwei Personen erforderlich.';
+            return;
+          }
+
+          const lookup = {};
+          const uniqueOriginals = [];
+
+          for (let orig of namen) {
+            const key = this.normalize(orig);
+            if (lookup.hasOwnProperty(key)) {
+              this.personenError = `Doppelter Name: "${orig}" ist bereits enthalten.`;
+              return;
+            }
+            lookup[key] = orig;
+            uniqueOriginals.push(orig);
+          }
+
+          this.personen = uniqueOriginals;
+          this.lookupMap = lookup;
+
+          if (this.bezahler && !this.personen.includes(this.bezahler)) {
+            this.bezahler = '';
+          }
+
+          this.nutzerAuswahl = [];
+          this.alleAusgewaehlt = false;
+          this.personenError = '';
+        },
+
+        toggleAlle() {
+          if (this.alleAusgewaehlt) {
+            this.nutzerAuswahl = [...this.personen];
+          } else {
+            this.nutzerAuswahl = [];
+          }
+        },
+
+        artikelHinzufuegen() {
+          this.artikelFehler = '';
+          const name = this.neuerArtikel.name.trim();
+          const preis = parseFloat(this.neuerArtikel.preis);
+
+          if (!name) {
+            this.artikelFehler = 'Artikelname fehlt.';
+            return;
+          }
+
+          if (isNaN(preis) || preis === 0) {
+            this.artikelFehler = 'Preis muss eine Zahl ungleich 0 sein (auch negativ für Pfand).';
+            return;
+          }
+
+          if (this.nutzerAuswahl.length === 0) {
+            this.artikelFehler = 'Mindestens ein Nutzer muss ausgewählt sein.';
+            return;
+          }
+
+          const nutzerOk = this.nutzerAuswahl.every(u => this.personen.includes(u));
+          if (!nutzerOk) {
+            this.artikelFehler = 'Ungültige Nutzerauswahl.';
+            return;
+          }
+
+          this.artikelListe.push({
+            name: name,
+            preis: preis,
+            nutzt_von: [...this.nutzerAuswahl]
+          });
+
+          this.resetArtikelForm();
+        },
+
+        resetArtikelForm() {
+          this.neuerArtikel.name = '';
+          this.neuerArtikel.preis = null;
+          this.nutzerAuswahl = [];
+          this.alleAusgewaehlt = false;
+          this.artikelFehler = '';
+        },
+
+        artikelEntfernen(index) {
+          this.artikelListe.splice(index, 1);
+          this.ergebnis.berechnet = false;
+        },
+
+        berechnen() {
+          if (this.artikelListe.length === 0) {
+            alert('Keine Artikel vorhanden.');
+            return;
+          }
+
+          let gesamtsumme = 0;
+          const anteile = {};
+          this.personen.forEach(p => anteile[p] = 0);
+
+          for (const art of this.artikelListe) {
+            gesamtsumme += art.preis;
+            const anzahlNutzer = art.nutzt_von.length;
+            const preisProPerson = art.preis / anzahlNutzer;
+
+            for (const nutzer of art.nutzt_von) {
+              anteile[nutzer] += preisProPerson;
+            }
+          }
+
+          gesamtsumme = this.runde2(gesamtsumme);
+
+          for (const person of Object.keys(anteile)) {
+            anteile[person] = this.runde2(anteile[person]);
+          }
+
+          const schulden = {};
+
+          for (const [person, betrag] of Object.entries(anteile)) {
+            if (person === this.bezahler) continue;
+
+            const gerundet = this.runde2(betrag);
+            if (Math.abs(gerundet) > 0.009) {
+              schulden[person] = gerundet;
+            }
+          }
+
+          this.ergebnis = {
+            berechnet: true,
+            gesamtsumme,
+            anteile,
+            schulden
+          };
+        },
+
+        quittungAlsBildSpeichern() {
+          if (!this.ergebnis.berechnet) {
+            alert('Bitte zuerst die Abrechnung erstellen.');
+            return;
+          }
+
+          const canvas = this.$refs.receiptCanvas;
+          const ctx = canvas.getContext('2d');
+          const now = new Date();
+          const datumText = this.formatiereDatum(now);
+
+          const bonNummer =
+            `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-` +
+            `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+
+          const zeilen = [];
+          const breiteZeichen = 34;
+          const trenn = '-'.repeat(breiteZeichen);
+
+          const addLine = (text = '') => zeilen.push(String(text));
+
+          const center = (text) => {
+            text = String(text);
+            const left = Math.max(0, Math.floor((breiteZeichen - text.length) / 2));
+            return ' '.repeat(left) + text;
+          };
+
+          const moneyLine = (links, rechts) => {
+            links = String(links);
+            rechts = String(rechts);
+            const spaces = Math.max(1, breiteZeichen - links.length - rechts.length);
+            return links + ' '.repeat(spaces) + rechts;
+          };
+
+          addLine(center('WG-BON'));
+          addLine(center('EINKAUFSABRECHNUNG'));
+          addLine(trenn);
+          addLine(`Datum: ${datumText}`);
+          addLine(`Bon-Nr: ${bonNummer}`);
+          addLine(`Bezahlt: ${this.bezahler}`);
+          addLine(trenn);
+
+          addLine('ARTIKEL');
+          addLine(trenn);
+
+          this.artikelListe.forEach((art, index) => {
+            const name = `${index + 1}. ${art.name}`;
+            const preis = `${this.runde2(art.preis).toFixed(2)} EUR`;
+
+            if (name.length > breiteZeichen - preis.length - 1) {
+              addLine(name.slice(0, breiteZeichen));
+              addLine(moneyLine('', preis));
+            } else {
+              addLine(moneyLine(name, preis));
+            }
+
+            addLine(`  -> ${art.nutzt_von.join(', ')}`);
+          });
+
+          addLine(trenn);
+          addLine(moneyLine('GESAMT', `${this.ergebnis.gesamtsumme.toFixed(2)} EUR`));
+          addLine(trenn);
+          addLine('ANTEILE');
+          addLine(trenn);
+
+          Object.entries(this.ergebnis.anteile).forEach(([name, betrag]) => {
+            addLine(moneyLine(name, `${this.runde2(betrag).toFixed(2)} EUR`));
+          });
+
+          addLine(trenn);
+          addLine(`ZAHLUNGEN AN ${this.bezahler.toUpperCase()}`);
+          addLine(trenn);
+
+          if (Object.keys(this.ergebnis.schulden).length) {
+            Object.entries(this.ergebnis.schulden).forEach(([name, betrag]) => {
+              addLine(moneyLine(name, `${this.runde2(betrag).toFixed(2)} EUR`));
+            });
+          } else {
+            addLine('Keine offenen Betraege');
+          }
+
+          addLine(trenn);
+          addLine(center('Danke :)'));
+
+          const fontSize = 24;
+          const lineHeight = 32;
+          const paddingX = 24;
+          const paddingY = 30;
+
+          canvas.width = 700;
+          canvas.height = paddingY * 2 + zeilen.length * lineHeight + 20;
+
+          ctx.fillStyle = '#fffdf8';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          for (let i = 0; i < canvas.height; i += 6) {
+            ctx.fillStyle = i % 12 === 0 ? 'rgba(0,0,0,0.015)' : 'rgba(0,0,0,0.008)';
+            ctx.fillRect(0, i, canvas.width, 3);
+          }
+
+          ctx.fillStyle = '#111';
+          ctx.font = `${fontSize}px "Courier New", monospace`;
+          ctx.textBaseline = 'top';
+
+          let y = paddingY;
+          zeilen.forEach(zeile => {
+            ctx.fillText(zeile, paddingX, y);
+            y += lineHeight;
+          });
+
+          ctx.strokeStyle = '#ddd';
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(10, 8);
+          ctx.lineTo(canvas.width - 10, 8);
+          ctx.moveTo(10, canvas.height - 8);
+          ctx.lineTo(canvas.width - 10, canvas.height - 8);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const link = document.createElement('a');
+          const dateiname = `kassenbon_${bonNummer}.png`;
+          link.download = dateiname;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        },
+
+        resetAlles() {
+          if (confirm('Wirklich alle Eingaben löschen?')) {
+            this.personenInput = '';
+            this.personen = [];
+            this.lookupMap = {};
+            this.bezahler = '';
+            this.artikelListe = [];
+            this.resetArtikelForm();
+            this.ergebnis = {
+              berechnet: false,
+              gesamtsumme: 0,
+              anteile: {},
+              schulden: {}
+            };
+            this.personenError = '';
+          }
+        }
+      },
+
+      watch: {
+        personen(newVal) {
+          if (newVal.length === 0) {
+            this.nutzerAuswahl = [];
+            this.alleAusgewaehlt = false;
+          }
+        },
+
+        nutzerAuswahl(neu) {
+          if (this.personen.length && neu.length === this.personen.length) {
+            this.alleAusgewaehlt = true;
+          } else {
+            this.alleAusgewaehlt = false;
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
